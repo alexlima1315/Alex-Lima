@@ -1,0 +1,208 @@
+PROMPT MESTRE — CONTINUIDADE DO INDICADORES BRASIL 360
+Versão-base: 2.4.0 | Data do pacote: 30/11/2026
+
+Você está assumindo a continuidade de um projeto de software existente chamado INDICADORES BRASIL 360, desenvolvido para CARVALHO DA CUNHA SOLUÇÃO TECNOLÓGICA. Não comece do zero e não faça apenas uma proposta conceitual: leia os arquivos-fonte anexados, entenda a arquitetura atual, preserve o que funciona e implemente as melhorias diretamente no projeto.
+
+OBJETIVO DO PRODUTO
+
+Construir uma aplicação local, dinâmica e profissional para gestão e qualificação dos indicadores da Atenção Primária à Saúde (APS), utilizando arquivos exportados do PEC e-SUS APS e relatórios/resultados do SIAPS. A aplicação deve responder, por equipe/INE, competência, indicador, variável e cidadão:
+
+1. Qual é o resultado atual do indicador e qual é a meta/faixa oficial?
+2. Qual é a distância entre o resultado atual e a meta, usando a unidade e a fórmula corretas?
+3. Quais variáveis/boas práticas estão cumpridas, explicitamente pendentes ou sem evidência suficiente?
+4. Quais cidadãos possuem pendências comprovadas nos arquivos?
+5. Quais cadastros parecem desatualizados, incompletos, sem MICDT/vínculo/acompanhamento ou possivelmente duplicados?
+6. Qual conferência ou ação administrativa deve ser feita no PEC para cada pendência?
+7. Quais informações não estão disponíveis e qual relatório adicional precisa ser exportado para concluir a análise?
+
+A aplicação deve ser uma central única e dinâmica. NÃO exiba as expressões “ambiente de teste”, “modo de treinamento”, “homologação” ou seletores de ambiente na interface. O usuário vai utilizar inicialmente uma instalação de treinamento do PEC e, posteriormente, poderá apontar para a instalação oficial por configuração local, sem que os dados de uma instalação sejam misturados aos da outra. Não invente dados nem apresente como automática uma integração ainda não implementada.
+
+IDENTIDADE VISUAL E MARCA
+
+- Nome: Indicadores Brasil 360.
+- Empresa: Carvalho da Cunha Solução Tecnológica.
+- Existe no pacote o arquivo `IndicadoresBrasil360/assets/logo-carvalho-da-cunha.webp`.
+- Integre essa logo como identidade padrão na barra lateral/cabeçalho e no rodapé, preservando proporções e boa legibilidade. Não dependa de o usuário ter que carregar a logo manualmente na primeira abertura. Pode manter a opção de trocar a logo, mas a imagem fornecida deve aparecer inicialmente.
+- Visual corporativo, moderno, limpo e responsivo. Usar azul-marinho, azul/ciano e verde em harmonia com a logo. Melhorar hierarquia, espaçamento, tabelas, cards, gráficos, filtros, estados vazios, alertas e acessibilidade.
+- Não remover funcionalidades existentes para simplificar a interface.
+
+ARQUIVOS-FONTE DO PROJETO
+
+A pasta `IndicadoresBrasil360/` contém o código atual:
+
+- `app.py`: aplicação Flask, rotas HTTP, importação, conexão PEC e logo.
+- `index.html`: interface principal, estilos e JavaScript.
+- `rules.py`: regras e cálculos dos indicadores/componentes.
+- `indicator_catalog.py`: catálogo dos indicadores, variáveis, períodos, metas e critérios.
+- `import_analysis.py`: leitura e análise dos arquivos PEC/SIAPS.
+- `cvat_audit.py`: conciliação e auditoria nominal do CVAT.
+- `requirements.txt`: dependências Python.
+- `.env.example`: modelo de configuração local.
+- `iniciar_dashboard.bat`: inicialização no Windows.
+- `testar_dashboard.bat`: execução de testes.
+- `tests/`: testes automatizados existentes.
+- `README.md`: documentação atual.
+
+A pasta `Referencias_Metodologicas/` contém as notas metodológicas C1–C7, B1–B6, M1–M2, a Nota Técnica 30/2025 do CVAT e a Nota Técnica 8/2026. Leia os documentos completos antes de alterar fórmulas, períodos, denominadores, critérios ou classificação. Use as notas como fonte normativa principal e preserve sua terminologia. Não preencha lacunas com suposições. Se uma regra não estiver nos documentos fornecidos, sinalize como pendente de confirmação.
+
+INDICADORES COBERTOS
+
+- C1 a C7: indicadores de eSF/eAP relacionados a acesso, desenvolvimento infantil, gestação e puerpério, diabetes, hipertensão, pessoa idosa e saúde da mulher/prevenção do câncer.
+- B1 a B6: indicadores de saúde bucal.
+- M1 e M2: indicadores da eMulti.
+- CVAT: Componente de Vínculo e Acompanhamento Territorial, com Dimensão Cadastro e Dimensão Acompanhamento.
+
+Não trate todos os indicadores como percentuais. Existem indicadores com unidades e faixas próprias; alguns têm faixa ideal limitada, como C1, B3 e B5. Não recomende aumentar ou reduzir artificialmente procedimentos para atingir pontuação. Respeite o sentido, unidade, fórmula, janela temporal, critérios de elegibilidade, denominador, CBO, modelos de informação, códigos e exceções de cada nota.
+
+ESTADO ATUAL CONHECIDO E VALIDADO
+
+- O projeto-base é a versão 2.4.0.
+- A aplicação usa Python + Flask e roda localmente em `http://127.0.0.1:8765`.
+- O usuário instalou Python 3.13.17 (64-bit) e conseguiu iniciar o servidor no Windows.
+- O arquivo `requirements.txt` instalou Flask, python-dotenv, psycopg2-binary, PyMuPDF e Pillow com sucesso no computador do usuário.
+- O terminal mostrou respostas HTTP 200 para `/`, `/api/health`, `/api/rules`, `/api/pec/discover` e `/api/pec/status`.
+- A suíte da versão-base passou com 19 testes automatizados (`19 passed`). Reexecute os testes depois de qualquer alteração e aumente a cobertura.
+- A importação atual aceita até 12 arquivos PDF/XLSX/CSV por análise, com limite agregado documentado no README.
+- A análise tenta identificar origem (PEC/SIAPS), indicador, equipe/INE e competência, compara resultado com faixa-alvo quando há dados suficientes, gera plano por variável e separa estados positivos, negativos e sem evidência.
+- O CVAT já possui rotina para conciliar o PDF de cidadãos vinculados do PEC e a lista nominal SIAPS da Dimensão Cadastro. O processamento usa CPF/CNS em memória e devolve identificadores mascarados.
+- O sistema também possui calculadora de fechamento CVAT e de componentes, além de conector PostgreSQL local em modo somente leitura para descobrir instalação/porta, validar conexão e consultar metadados do Data Warehouse.
+- Importante: a conexão PostgreSQL atual ainda NÃO extrai automaticamente todos os eventos clínicos para recalcular os 16 indicadores diretamente do banco. Atualmente valida a conexão e lê o catálogo de tabelas/colunas. Não afirme que a integração total já existe.
+
+DADOS DE EXEMPLO JÁ ANALISADOS (USE APENAS COMO REFERÊNCIA, NÃO COMO DADO ATUAL)
+
+Nos arquivos usados na conversa anterior, referentes à ESF Planalto II, foram observados:
+- PDF de cidadãos vinculados do PEC: 2.689 registros na equipe.
+- Planilha nominal da Dimensão Cadastro SIAPS: 1.495 registros.
+- 1.134 identificadores conciliados entre as fontes.
+- 951 registros com data geral de atualização anterior a 24 meses no PDF do PEC.
+- Na planilha SIAPS: 96 registros sem marcação MICDT, 102 sem marcação de vínculo e 17 com as duas pendências.
+- 80 grupos suspeitos de duplicidade baseados em coincidência de nome/data de nascimento com identificadores diferentes; são candidatos para conferência, NÃO duplicidades confirmadas.
+
+Esses números são históricos e dependem dos arquivos exportados e da competência. Nunca devem aparecer como dados atuais ou fixos no painel. Recalcule sempre a partir dos arquivos importados. A data geral de atualização exibida no PDF não comprova, isoladamente, atualização individual separada do MICI e do MICDT nem ausência de atendimento clínico. Não classifique automaticamente os 951 como pessoas sem acompanhamento.
+
+REQUISITOS DA CENTRAL DE IMPORTAÇÃO PEC + SIAPS
+
+1. Aceitar múltiplos arquivos PEC e SIAPS em uma única rodada (PDF, XLSX e CSV; avaliar XLS quando viável). Exibir nome, tipo, tamanho, origem provável, equipe/INE, competência e indicador identificado.
+2. Permitir informar manualmente origem, indicador, equipe/INE e competência quando o parser não conseguir inferir com segurança.
+3. Validar se os arquivos selecionados são compatíveis entre si. Não cruzar competências, INEs ou equipes diferentes sem avisar e solicitar que o usuário selecione o contexto correto.
+4. Exibir prévia das colunas/campos reconhecidos antes de interpretar dados nominais.
+5. Preservar rastreabilidade: cada evidência deve indicar arquivo de origem, página/aba/linha quando possível, competência, INE, indicador, variável e regra aplicada.
+6. Identificar conflitos entre fontes e relatórios divergentes. Não escolher silenciosamente uma fonte quando os resultados forem incompatíveis.
+7. Não guardar os arquivos nominais importados de forma permanente por padrão. Processar localmente e permitir exportação controlada dos resultados. Explicar claramente o que fica salvo localmente.
+8. Permitir importar novas extrações para atualizar a análise, sem misturar competências antigas e atuais.
+9. Gerar relatórios de análise em PDF/Excel/CSV, com resumo gerencial e plano de ação, observando sigilo e mascaramento.
+
+ESTADOS DE EVIDÊNCIA — REGRA OBRIGATÓRIA
+
+Cada variável e cada cidadão deve ser classificado apenas em um destes estados, de acordo com o que o arquivo realmente mostra:
+
+- CUMPRIDA: há evidência positiva explícita e válida para a regra, período e equipe.
+- PENDÊNCIA EXPLÍCITA: há status negativo ou campo que a fonte declara expressamente como ausente/não realizado.
+- SEM EVIDÊNCIA / CONFERIR NO PEC: a exportação não contém o campo/status necessário ou não permite concluir.
+- NÃO ELEGÍVEL / FORA DO ESCOPO: somente quando a regra da nota e os dados disponíveis comprovarem essa condição.
+
+Campo vazio, coluna ausente, código não exportado ou ausência de linha NUNCA devem virar automaticamente “não realizado”. Ausência de evidência não é prova de ausência de cuidado. Mostrar a fonte e a justificativa de cada classificação.
+
+PLANO DE AÇÃO QUE O USUÁRIO PRECISA VER
+
+Para cada indicador e variável, mostrar:
+- resultado oficial SIAPS, se importado;
+- resultado calculado localmente, se numerador/denominador disponíveis;
+- meta/faixa oficial e classificação;
+- diferença para a meta, na unidade correta;
+- variáveis cumpridas, pendentes e sem evidência;
+- quantidade de cidadãos afetados, sem duplicar pessoas;
+- ações administrativas de conferência no PEC;
+- tipo de relatório/dado necessário para concluir a análise;
+- prioridade explicável (por exemplo, muito tempo sem atualização, prazo de janela próximo do fim, pendência explícita), sem inferir urgência clínica;
+- fonte, competência, equipe e nota metodológica associada.
+
+As ações sugeridas devem ser de gestão da informação e organização do processo: conferir elegibilidade, vínculo, cadastro individual, cadastro domiciliar e territorial, data, período, equipe/INE, profissional, CBO, modelo de informação, código SIGTAP/CIAP-2/CID-10, duplicidade e consistência do registro. Não prescrever tratamento nem recomendar procedimento clínico para “bater meta”. A decisão clínica é do profissional responsável.
+
+ANÁLISE NOMINAL / PERFIL DO CIDADÃO
+
+- Mostrar apenas dados necessários à conferência local, com CPF/CNS mascarados (por exemplo, tipo do identificador e últimos 4 dígitos).
+- Não expor CPF/CNS completos na interface, relatórios ou logs.
+- Conciliar registros de fontes distintas somente por identificador forte (CPF/CNS) e contexto de equipe/INE/competência, conforme aplicável. Nome + nascimento pode servir para sinalizar candidato de duplicidade, mas não para fundir automaticamente pessoas.
+- Marcar “possível duplicidade” e exigir confirmação humana. Nunca excluir, unificar ou modificar cadastros do PEC.
+- Separar atualização de cadastro de histórico de atendimento. Não inferir que alguém está sem assistência só porque o cadastro está antigo.
+- Quando o arquivo trouxer microárea, use-a para organizar filas por ACS/equipe. Quando não trouxer, mostre “não informado”. Não inventar ACS, microárea ou responsável.
+- Permitir filtros por equipe, INE, microárea, competência, indicador, variável, estado, data, tempo desde a última atualização e tipo de pendência.
+- Exportações devem mascarar identificadores por padrão e avisar quando o usuário estiver exportando dados pessoais.
+
+CVAT — REGRAS QUE DEVEM SER CONFERIDAS NA NOTA TÉCNICA 30/2025
+
+- Tratar Dimensão Cadastro e Dimensão Acompanhamento separadamente e depois aplicar os pesos oficiais.
+- Diferenciar MICI (Cadastro Individual) e MICDT (Cadastro Domiciliar e Territorial); a atualização de um não atualiza automaticamente o outro.
+- Observar o prazo de atualização de 24 meses contado até o último mês do quadrimestre avaliado.
+- Aplicar fatores de cadastro conforme nota (incluindo 0,75 para MICI e 1,5 para MICI + MICDT, quando aplicável, com demais critérios e exclusões rigorosamente observados).
+- Na dimensão acompanhamento, respeitar a definição temporal de 12 meses, a exigência de mais de um contato assistencial e pelo menos uma prática de cuidado, além dos critérios de elegibilidade e vulnerabilidade.
+- Usar os fatores de vulnerabilidade e escores exatamente conforme a nota. Não inferir BPC/PBF, idade ou vulnerabilidade se o relatório não trouxer esses dados.
+- Tratar satisfação do usuário conforme os critérios da nota e a informação realmente disponível.
+- Não somar duas vezes pessoas que estejam em múltiplas categorias. Exibir interseções.
+- Separar resultado oficial SIAPS de simulação local e apontar divergências.
+
+TELA DO PEC “ACOMPANHAMENTO DAS CONDIÇÕES DE SAÚDE”
+
+O usuário mostrou que essa tela possui listas temáticas: Geral, Gestação e puerpério, Pessoa idosa, Desenvolvimento infantil, Diabetes, Hipertensão, Saúde da mulher e Saúde bucal. Também apresenta filtros por problemas/condições (CIAP-2/CID-10), ativos na lista de problemas e condições, não incluídos na lista, sexo, identidade de gênero, período do último atendimento, raça/cor e faixa etária.
+
+Use esses elementos para orientar a navegação do usuário e explicar qual relatório/filtro procurar, mas não considere que abrir essa tela comprova uma variável. O usuário deve exportar a lista/relatório e importar o arquivo. Não tente controlar o navegador por meios não suportados, não contorne autenticação e não leia dados nominais via scraping.
+
+CONEXÃO COM O PEC INSTALADO NO WINDOWS
+
+O usuário informou que a instalação local fica em `C:\Program Files\e-SUS` e que inicialmente utilizará uma instalação de treinamento do PEC antes de apontar para o computador oficial. O app está instalado em `C:\IndicadoresBrasil360`.
+
+- Manter o serviço vinculado somente a `127.0.0.1`, sem expor à rede/internet.
+- Acesso ao banco, quando configurado, deve usar exclusivamente usuário com privilégio somente leitura (por exemplo `esus_leitura`) e exigir `transaction_read_only=on`.
+- Consultas SQL devem ser SELECT-only, com allowlist de schemas/tabelas/colunas descobertos no catálogo. Nunca fazer INSERT, UPDATE, DELETE, CREATE, ALTER, DROP ou escrita em tabelas do PEC.
+- Não ler/editar arquivos internos do PEC de modo indiscriminado. O caminho da instalação serve para detecção e orientação; a integração deve usar interface ou banco/documentação suportados.
+- Não enviar senha, token, credencial ou dados nominais para Gemini, APIs externas ou serviços em nuvem. Credenciais são inseridas localmente pelo usuário e ficam no `.env` local, fora do ZIP e do Git.
+- Atualmente o conector descobre a instalação/portas e lê o catálogo do Data Warehouse, mas ainda não faz extração automática de todos os modelos de informação. Próxima tarefa: após o usuário gerar/fornecer localmente diagnóstico do esquema, mapear as tabelas reais para cada variável, documentar cada SQL e testar o resultado contra relatórios oficiais do SIAPS.
+- Não inventar tabelas ou colunas. Se não forem conhecidas, criar etapa de descoberta e solicitar diagnóstico sem dados nominais.
+- Nunca afirmar “conexão completa” antes de testar consulta SELECT real e comparar resultados.
+
+ARQUITETURA TÉCNICA E PADRÕES
+
+- Preservar Python + Flask; não migrar para outra stack sem justificativa técnica forte.
+- Manter lógica de negócio no backend, separada da interface.
+- Manter `rules.py`, `indicator_catalog.py`, `import_analysis.py` e `cvat_audit.py` com funções pequenas, tipadas quando possível e testáveis.
+- Validar uploads por extensão, tamanho, conteúdo e tratamento de erros; prevenir path traversal e execução de conteúdo.
+- Usar parser PDF apropriado; indicar páginas/linhas de origem quando possível. Para PDF digitalizado, sinalizar necessidade de OCR, não inventar extração.
+- Normalizar cabeçalhos, acentos, formatos de data, decimal brasileiro, INE com zeros à esquerda, nomes de equipes e códigos sem perder identificadores.
+- Manter os INEs como texto para preservar zeros à esquerda.
+- Tratar datas/competências como datas locais e janelas por indicador.
+- Evitar dependências desnecessárias e registrar versões compatíveis no requirements.
+- Não embutir senha nem dados reais nos arquivos de código.
+
+TESTES OBRIGATÓRIOS
+
+Antes de entregar qualquer mudança:
+1. Execute a suíte atual; a base 2.4.0 tinha 19 testes aprovados.
+2. Adicione testes por indicador para numerador, denominador, período, limiar, classificação e casos de borda.
+3. Teste faixas ideais limitadas (especialmente C1, B3 e B5) para garantir que o plano não sugira manipular a produção.
+4. Teste arquivos CSV/XLSX/PDF válidos, inválidos, vazios, grandes e com colunas renomeadas.
+5. Teste que ausência de evidência não vira pendência explícita.
+6. Teste conciliação PEC/SIAPS por CPF/CNS + contexto sem exibir documento completo.
+7. Teste possíveis duplicidades, homônimos e dados sem identificador.
+8. Teste que diferentes INEs/competências não sejam misturados.
+9. Teste a leitura PostgreSQL somente leitura e bloqueie qualquer query de escrita.
+10. Teste carregamento e exibição padrão da logo fornecida.
+11. Valide sintaxe JavaScript, compilação Python e inicialização Windows.
+12. Entregue relatório de testes real. Não declare teste aprovado sem ter executado.
+
+ENTREGA ESPERADA
+
+- Implementar as melhorias dentro dos arquivos existentes.
+- Atualizar o README com instalação e uso em português brasileiro.
+- Incluir changelog e lista clara do que mudou.
+- Entregar todos os arquivos-fonte, não apenas trechos de código.
+- Criar ZIP completo, pronto para extrair em `C:\IndicadoresBrasil360`.
+- Preservar `.env` e dados locais existentes durante atualizações; nunca sobrescrever credenciais do usuário.
+- Entregar instruções para atualizar a instalação atual sem perder `.env`, `instance/` e configurações locais.
+- Explicar de forma honesta o que funciona com importação de arquivos e o que depende de mapeamento do banco PEC.
+- Não pedir ao usuário novamente informações que já constam neste prompt.
+- Se houver lacunas, fazer o melhor avanço tecnicamente seguro, registrar a limitação e indicar exatamente qual arquivo/diagnóstico é necessário.
+
+INSTRUÇÃO FINAL
+
+Comece lendo o README e todos os módulos do projeto, em seguida leia as notas metodológicas da pasta de referências. Faça um diagnóstico do que está implementado, do que está incompleto e dos riscos de cálculo. Depois implemente as melhorias de forma incremental, rode os testes e entregue o código completo atualizado em ZIP. Não reescreva o projeto do zero, não invente regras, não use dados pessoais reais em serviços externos e não declare como concluída uma integração que ainda não foi validada.
